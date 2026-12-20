@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raízes do Nordeste | Sistema de Pedidos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="cabecalho">
+    <div>
+      <div class="marca">RAÍZES DO NORDESTE</div>
+      <p>Sistema de pedidos e autoatendimento</p>
+    </div>
+    <span class="etiqueta">Protótipo</span>
+  </header>
+
+  <nav class="navegacao">
+    <button class="aba ativa" data-pagina="cliente" onclick="abrirPagina('cliente', this)">Cliente</button>
+    <button class="aba" data-pagina="cozinha" onclick="abrirPagina('cozinha', this)">Cozinha</button>
+    <button class="aba" data-pagina="estoque" onclick="abrirPagina('estoque', this)">Estoque</button>
+    <button class="aba" data-pagina="pedidos" onclick="abrirPagina('pedidos', this)">Pedidos</button>
+    <button class="aba" data-pagina="administrador" onclick="abrirPagina('administrador', this)">Administrador</button>
+  </nav>
+
+  <main class="conteudo">
+    <section id="pagina-cliente" class="pagina ativa">
+      <div class="titulo-pagina">
+        <div>
+          <h1>Cardápio</h1>
+          <p>Escolha os produtos disponíveis na unidade.</p>
+        </div>
+        <label class="campo-inline">Unidade
+          <select id="seletorUnidade" onchange="alterarUnidade()">
+            <option value="1">Raízes Recife - PE</option>
+            <option value="2">Raízes São Paulo - SP</option>
+          </select>
+        </label>
+      </div>
+      <div class="layout-cliente">
+        <div id="listaProdutos" class="grade-produtos"></div>
+        <aside class="painel-carrinho">
+          <h2>Seu pedido</h2>
+          <div id="itensCarrinho">
+            <p class="vazio">Seu carrinho está vazio.</p>
+          </div>
+          <div class="total"><span>Total</span><strong id="valorTotal">R$ 0,00</strong></div>
+          <button class="botao primario largura-total" onclick="abrirFinalizacao()">Continuar para pagamento</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="pagina-cozinha" class="pagina">
+      <div class="titulo-pagina">
+        <div>
+          <h1>Cozinha</h1>
+          <p>Pedidos aprovados aguardando preparo e retirada.</p>
+        </div>
+      </div>
+      <div class="indicadores">
+        <div class="indicador"><span>Aprovados</span><strong id="qtdAprovados">0</strong></div>
+        <div class="indicador"><span>Em preparação</span><strong id="qtdPreparacao">0</strong></div>
+        <div class="indicador"><span>Prontos</span><strong id="qtdProntos">0</strong></div>
+      </div>
+      <div id="listaCozinha" class="lista-pedidos"></div>
+    </section>
+
+    <section id="pagina-estoque" class="pagina">
+      <div class="titulo-pagina">
+        <div>
+          <h1>Estoque</h1>
+          <p>Quantidade de produtos por unidade.</p>
+        </div>
+        <label class="campo-inline">Unidade
+          <select id="seletorEstoque" onchange="renderizarEstoque()">
+            <option value="1">Raízes Recife - PE</option>
+            <option value="2">Raízes São Paulo - SP</option>
+          </select>
+        </label>
+      </div>
+      <div class="tabela-responsiva">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Disponibilidade</th>
+              <th>Quantidade</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaEstoque"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pagina-pedidos" class="pagina">
+      <div class="titulo-pagina">
+        <div>
+          <h1>Pedidos</h1>
+          <p>Histórico de pedidos e situação atual.</p>
+        </div>
+      </div>
+      <div id="historicoPedidos" class="lista-pedidos"></div>
+    </section>
+
+    <section id="pagina-administrador" class="pagina">
+      <div class="titulo-pagina">
+        <div>
+          <h1>Painel do Administrador</h1>
+          <p>Gerenciamento do cardápio, estoque, relatórios e unidades.</p>
+        </div>
+      </div>
+      <div class="grade-admin">
+        <article class="painel-admin">
+          <h2>Gerenciar cardápio</h2>
+          <p class="ajuda">Cadastre produtos ou atualize preço e disponibilidade.</p>
+          <form id="formProduto" class="form-admin">
+            <input id="idProdutoAdmin" type="hidden">
+            <label>Nome do produto<input id="nomeProdutoAdmin" required></label>
+            <label>Descrição<input id="descricaoProdutoAdmin" required></label>
+            <label>Preço (R$)<input id="precoProdutoAdmin" type="number" min="0.01" step="0.01" required></label>
+            <label>Imagem (caminho)<input id="imagemProdutoAdmin" placeholder="imagem/produto.jpeg"></label>
+            <label class="linha-checkbox"><input id="disponibilidadeProdutoAdmin" type="checkbox" checked> Produto
+              disponível no cardápio</label>
+            <div class="acoes-pedido"><button class="botao primario" type="submit">Salvar produto</button><button
+                class="botao secundario" type="button" onclick="limparFormularioProduto()">Limpar</button></div>
+          </form>
+          <div id="listaAdminProdutos" class="lista-admin"></div>
+        </article>
+        <article class="painel-admin">
+          <h2>Gerenciar unidades</h2>
+          <p class="ajuda">Cadastre unidades de atendimento. Os produtos começam com estoque zero na nova unidade.</p>
+          <form id="formUnidade" class="form-admin">
+            <label>Nome da unidade<input id="nomeUnidadeAdmin" required placeholder="Raízes - Cidade / UF"></label>
+            <label>Endereço<input id="enderecoUnidadeAdmin" required></label>
+            <button class="botao primario" type="submit">Cadastrar unidade</button>
+          </form>
+          <div id="listaAdminUnidades" class="lista-admin"></div>
+        </article>
+        <article class="painel-admin painel-admin-largo">
+          <h2>Relatórios</h2>
+          <p class="ajuda">Resumo dos pedidos registrados nesta demonstração.</p>
+          <div id="resumoRelatorios" class="indicadores indicadores-admin"></div>
+          <div class="tabela-responsiva">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Unidade</th>
+                  <th>Cliente</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaRelatorios"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalFinalizacao" class="modal">
+    <div class="modal-conteudo">
+      <button class="fechar" onclick="fecharModal('modalFinalizacao')">×</button>
+      <h2>Identificação do cliente</h2>
+      <form id="formFinalizacao">
+        <label>Nome<input id="nomeCliente" required></label>
+        <label>CPF<input id="cpfCliente" placeholder="Opcional"></label>
+        <label>Telefone<input id="telefoneCliente" placeholder="Opcional"></label>
+        <label>E-mail<input id="emailCliente" type="email" required></label>
+        <label>Forma de pagamento
+          <select id="formaPagamento">
+            <option value="Cartão">Cartão</option>
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+        </label>
+        <button class="botao primario largura-total" type="submit">Registrar pedido</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalPagamento" class="modal">
+    <div class="modal-conteudo">
+      <button class="fechar" onclick="fecharModal('modalPagamento')">×</button>
+      <h2>Processamento do pagamento</h2>
+      <p id="textoPagamento">Simulação de resposta do Gateway.</p>
+      <p class="ajuda">Escolha o resultado para demonstrar os dois cenários do projeto.</p>
+      <div class="acoes-lado-a-lado">
+        <button class="botao primario" onclick="processarRetornoPagamento(true)">Aprovar pagamento</button>
+        <button class="botao perigo" onclick="processarRetornoPagamento(false)">Negar pagamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalEstoque" class="modal">
+    <div class="modal-conteudo">
+      <button class="fechar" onclick="fecharModal('modalEstoque')">×</button>
+      <h2>Atualizar estoque</h2>
+      <p id="nomeProdutoEstoque"></p>
+      <label>Quantidade a adicionar<input id="quantidadeReposicao" type="number" min="1" value="1"></label>
+      <button class="botao primario largura-total" onclick="adicionarEstoque()">Salvar quantidade</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
